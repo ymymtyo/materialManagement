@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>作業一覧</title>
+    <link th:href="@{/css/style.css}" rel="stylesheet" type="text/css">
+</head>
+<body>
+
+    <!-- 共通ヘッダーを読み込み -->
+    <div th:replace="~{fragments/header :: headerFragment}"></div>
+
+ <div class = "container">
+     <!-- 期間検索 -->
+    <form th:action="@{/dailyReport}" method="get">
+        期間検索: <input type="date" name="startDate" th:value="${param.startDate}">
+        ～ <input type="date" name="endDate" th:value="${param.endDate}">
+        <input type="submit" value="検索">
+    </form>
+
+    <form th:action="@{/dailyReport}" method="get" class="inline-form">
+        <button type="submit" class="btn btn-primary">期間リセット</button>
+    </form>
+
+    <br><br>
+
+    <!-- 作業テーブル -->
+    <table border="1">
+        <thead>
+            <tr>
+                <th width="5%">受注番号</th>
+                <th width="8%">顧客</th>
+                <th width="9%">製品名</th>
+                <th width="8%">使用した材料</th>
+                <th width="7%">作業日</th>
+                <th width="5%">使用重量</th>
+                <th width="6%">使用ロット</th>
+                <th width="4%">担当</th>
+                <th width="15%">備考欄</th>
+                <th width="5%">材料ID</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="work : ${WorkList}" th:if="${work.orderNo != null and work.orderNo != 0 and work.orderNo != ''}">
+                <td th:text="${work.orderNo}"></td>
+                <td th:text="${work.customerName}"></td>
+                <td th:text="${work.goodsName}"></td>
+                <td th:text="${work.materialName}"></td>
+                <td th:text="${work.workingDay}"></td>
+                <td th:text="${work.useWeight}"></td>
+                <td th:text="${work.useLotNo}"></td>
+                 <td th:text="${work.userName}"></td>
+                <td th:text="${work.memo}"></td>
+                <td th:text="${work.materialId}"></td>
+            </tr>
+        </tbody>
+    </table>
+ 
+ 
+</div>
+</body>
+</html>

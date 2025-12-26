@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>入荷材料編集</title>
+    <link th:href="@{/css/style.css}" rel="stylesheet" type="text/css">
+</head>
+<body>
+    <!-- 共通ヘッダーを読み込み -->
+    <div th:replace="~{fragments/header :: headerFragment}"></div>
+
+ <div class = "container">   
+    <!-- エラーメッセージ表示 -->
+    <p th:if="${errMsg}" th:text="${errMsg}" style="color: red;"></p>
+
+    <!-- 更新フォーム -->
+    <form th:action="@{/arrivalUpdate}" method="post">
+      <input type="hidden" name="id" th:value="${workEntity.id}" />
+      <input type="hidden" name="materialId" th:value="${workEntity.materialId}" />
+      
+      <label for="arrivalDay">入荷日</label>
+      <input type="date" id="arrivalDay" name="arrivalDay"
+             th:value="${workEntity.arrivalDay}" required /><br><br>
+      
+      <label for="arrivalWeight">入荷重量</label>
+      <input type="number" step="0.1" id="arrivalWeight" name="arrivalWeight"
+       th:value="${workEntity.arrivalWeight}" required /><br><br>
+      
+      <label for="lotNo">Lot.No</label>
+      <input type="text" id="lotNo" name="lotNo"
+             th:value="${workEntity.lotNo}" required /><br><br>
+             
+
+      <button type="submit" class="btn btn-primary">更新</button><br><br>
+      <button type="button" class="btn btn-secondary" onclick="history.back();">キャンセル</button>
+    </form>
+
+  </div>
+
+</div>
+</body>
+</html>

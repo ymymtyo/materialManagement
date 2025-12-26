@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<!-- レスポンシブデザインのためのビューポート設定 -->
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>スタッフログイン</title>
+	<link th:href="@{/css/style.css}" rel="stylesheet" type="text/css">
+
+</head>
+<body>
+    <div class="login-container">
+        <div class="header">
+            <h1>鋼材管理システム</h1>
+        </div>
+        <form th:action="@{/login}" method="post" th:object="${userLoginForm}">
+            <div class="login-form">
+                <h2><label for="tel">ログイン</label></h2>
+                <br>
+                <div class="login-horizon">
+                    <label for="loginId">ユーザー名</label>
+                    <input type="text" name="userName" maxlength="20">
+                </div>
+                <p class="answer">user001</p>
+                <br>
+                <div class="login-horizon">
+                    <label for="loginPassword">パスワード</label>
+                    <input type="password" name="password" maxlength="20">
+                </div>
+                <p class="answer">0001</p>
+                <br>
+                <button type="submit">ログイン</button><br>
+                
+                <div th:if="${#fields.hasErrors('userName')}" th:errors="*{userName}" class="errmsg"></div>
+                <div th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="errmsg"></div>
+                 
+                <div th:if="${loginError}">
+                   <p th:text="${loginError}" class="red"></p>
+                </div>
+                <p class="errMsg" th:if="${message}" th:text="${message}"></p>
+            </div>
+        </form>
+    </div>
+</body>
+
+
+</html>

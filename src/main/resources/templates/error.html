@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>エラーページ</title>
+    <link th:href="@{/css/style.css}" rel="stylesheet" type="text/css">
+</head>
+<body>
+
+    <!-- 共通ヘッダーを読み込み -->
+    <div th:replace="~{fragments/header :: headerFragment}"></div>
+
+ 	<div class = "container">   
+	    <!-- エラーメッセージ表示 -->
+ 	   <p th:if="${errMsg}" th:text="${errMsg}" style="color: red;"></p>
+ 	</div>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>トップページ</title>
+    <link th:href="@{/css/style.css}" rel="stylesheet" type="text/css">
+</head>
+<body>
+
+    <!-- 共通ヘッダーを読み込み -->
+    <div th:replace="~{fragments/header :: headerFragment}"></div>
+
+<div class="container">
+    <div class="box" th:each="kindEntry : ${kindNames}">
+        <h3 th:text="${kindEntry.value}"></h3>
+
+        <table border="1" cellpadding="5" style="border-collapse:collapse; margin-bottom:20px;">
+            <tr>
+                <th>材料名</th>
+                <th>在庫</th>
+                <th>使用予測</th>
+            </tr>
+            <tr th:each="material : ${materialMap[kindEntry.key]}">
+                <td>
+                    <a th:href="@{/materialHandler(materialId=${material.materialId})}"
+                       th:text="${material.materialName}"></a>
+                </td>
+                <td th:text="${material.totalStock} + ' kg'"></td>
+                <td th:text="${material.forecast}+ ' kg'">0kg</td>
+            </tr>
+        </table>
+    </div>
+</div>
+</body>
+</html>

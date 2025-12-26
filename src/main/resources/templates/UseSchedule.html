@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>材料別使用予定</title>
+    <link th:href="@{/css/style.css}" rel="stylesheet" type="text/css">
+</head>
+<body>
+
+    <!-- 共通ヘッダーを読み込み -->
+    <div th:replace="~{fragments/header :: headerFragment}"></div>
+
+<div class="container">
+<h1 th:text="'材料名：' + ${materialName}"></h1>
+
+<!-- 総在庫 -->
+<div class="totalStock">
+    <div th:each="stock : ${MaterialStockList}" th:if="${stock.materialId} == ${materialId}">
+        <h4>
+            在庫：
+            <span th:text="${stock.totalStock}"></span>kg
+            / 使用予定：
+            <span th:text="${totalUseWeight}"></span>kg
+        </h4>
+    </div>
+
+    <!-- MaterialStockList が空の場合でも表示 -->
+    <div th:if="${MaterialStockList == null or #lists.isEmpty(MaterialStockList)}">
+        <h4>
+            在庫：0kg / 使用予定：
+            <span th:text="${totalUseWeight}"></span>kg
+        </h4>
+    </div>
+</div>
+<p>※受注データから「材料名」が一致するものを検出</p>
+<!-- 期間検索 -->
+<form th:action="@{/UseSchedule}" method="get">
+    期間検索(顧客納期ベース) :
+    <input type="date" name="startDate" required>
+     ～
+    <input type="date" name="endDate" required>
+
+    <input type="hidden" name="materialName" th:value="${materialName}">
+    <input type="hidden" name="materialId" th:value="${materialId}">
+
+    <input type="submit" value="検索">
+</form>
+
+<!-- 戻るボタン -->
+<form th:action="@{/materialHandler}" method="get" class="inline-form">
+    <input type="hidden" name="materialId" th:value="${materialId}">
+    <input type="hidden" name="materialName" th:value="${materialName}">
+    <button type="submit" class="btn btn-primary">戻る</button>
+</form>
+
+<!-- 使用予測テーブル -->
+<h2>使用予定詳細</h2>
+
+<table border="1">
+    <thead>
+        <tr>
+            <th width="5%">受注番号</th>
+            <th width="6%">受注日</th>
+            <th width="6%">顧客納期</th>
+            <th width="11%">顧客</th>
+            <th width="10%">製品名</th>
+            <th width="12%">材料名</th>
+            <th width="5%">製品重量</th>
+            <th width="4%">注文数</th>
+            <th width="5%">合計使用量</th>
+            <th width="4%">備考</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        <tr th:each="orderlList, stat : ${orderlList}"
+            th:if="${orderlList.orderNo} != null and ${orderlList.orderNo} != '' and ${orderlList.orderNo} != 0">
+
+            <td th:text="${orderlList.orderNo}"></td>
+            <td th:text="${orderlList.orderDate}"></td>
+            <td th:text="${orderlList.dueDate}"></td>
+            <td th:text="${orderlList.customerName}"></td>
+            <td th:text="${orderlList.goodsName}"></td>
+            <td th:text="${orderlList.materialName}"></td>
+            <td th:text="${orderlList.weight + 'g'}"></td>
+            <td th:text="${orderlList.pce}"></td>
+
+            <!-- useWeightList → stat.index で取得 -->
+            <td th:text="${useWeightList[stat.index] + 'kg'}"></td>
+
+            <td th:text="${orderlList.memo}"></td>
+        </tr>
+    </tbody>
+</table>
+
+<br>
+
+
+</div>
+</body>
+</html>

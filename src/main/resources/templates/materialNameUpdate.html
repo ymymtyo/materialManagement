@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>材料名編集</title>
+    <link th:href="@{/css/style.css}" rel="stylesheet" type="text/css">
+</head>
+<body>
+
+    <!-- 共通ヘッダーを読み込み -->
+    <div th:replace="~{fragments/header :: headerFragment}"></div>
+
+    <div class="material-edit-container">
+    
+     <!-- エラーメッセージ表示 -->
+    <p th:if="${errorMsg}" th:text="${errorMsg}" style="color: red;"></p>
+
+    <!-- 更新フォーム -->
+    <form th:action="@{/materialNameUpdate}" method="post">
+      <input type="hidden" name="materialId" th:value="${materialEntity.materialId}" />
+      
+      <label for="materialName">材料名</label>
+      <input type="text" id="materialName" name="materialName"
+             th:value="${materialEntity.materialName}" required /><br><br>
+
+      <button type="submit" class="btn btn-primary">更新</button><br><br>
+      <button type="button" class="btn btn-secondary" onclick="history.back();">キャンセル</button>
+    </form>
+
+  </div>
+    
+    
+    
+    
+	</div>
+</body>
+</html>

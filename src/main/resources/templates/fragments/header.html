@@ -1,0 +1,28 @@
+<!-- /templates/fragments/header.html -->
+<div th:fragment="headerFragment">
+    <header class="header">
+        <h1>鋼材管理システム</h1>
+
+        <div class="button-group">
+            <form th:action="@{/index}" method="get">
+                <button type="submit" class="button">材料一覧(TOP)</button>
+            </form>
+
+            <form th:action="@{/orders}" method="get">
+                <button type="submit" class="button">受注データ</button>
+            </form>
+
+            <form th:action="@{/dailyReport}" method="get">
+                <button type="submit" class="button">作業日報</button>
+            </form>
+
+            <form th:action="@{/newMaterial}" method="get">
+                <button type="submit" class="button">材料登録/削除</button>
+            </form>
+
+            <form th:action="@{/logout}" method="get">
+                <button type="submit" class="button">ログアウト</button>
+            </form>
+        </div>
+    </header>
+</div>

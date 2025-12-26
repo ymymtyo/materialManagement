@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>材料詳細画面</title>
+    <link th:href="@{/css/style.css}" rel="stylesheet" type="text/css">
+</head>
+<body>
+    <!-- 共通ヘッダーを読み込み -->
+    <div th:replace="~{fragments/header :: headerFragment}"></div>
+
+ <div class = "container">   
+
+<h1 style="display: flex; align-items: center; gap: 10px;">
+    材料名：<span th:text="${materialName}"></span>
+    <a th:href="@{/materialNameUpdate/{materialId}(materialId=${param.materialId})}" class="btn btn-primary">編集</a>
+</h1>
+
+<h4>（材料ID：<span th:text="${materialId}"></span>）</h4>
+
+<!-- 総在庫 -->
+<div class="totalStock">
+  <div th:each="stock : ${materialStockList}">
+    <div th:if="${stock.materialId == materialId}">
+      <h4 th:text="${'在庫：' + (stock.totalStock == 0 ? 0 : stock.totalStock) + 'kg'}"></h4>
+    </div>
+  </div>
+</div>
+
+<!-- データ更新ボタン -->
+<form th:action="@{/materialHandler}" method="get" class="inline-form">
+  <input type="hidden" name="materialId" th:value="${param.materialId}" />
+  <button type="submit" class="btn btn-primary">データ更新</button>
+</form>
+
+<!-- 材料使用予定 -->
+		<form th:action="@{/UseSchedule}" method="get" class="inline-form">
+			<input type="hidden" name="materialName" th:value="${materialName}" />
+			<input type="hidden" name="materialId" th:value="${param.materialId}" />
+			<button type="submit" class="btn btn-primary">材料使用予定</button>
+		</form>
+
+		<!-- メッセージ表示 -->
+<div class="errmsg">
+  <p th:text="${msg}"></p>
+  <p th:text="${errMsg}"></p>
+</div>
+
+<!-- 入荷登録フォーム -->
+<h2>入荷登録</h2>
+<form th:action="@{/arrivalRegister}" method="post" th:object="${arrivalForm}">
+  <input type="hidden" name="materialId" th:value="${param.materialId}">
+  <div class="form-group">
+    <label for="arrivalDay">入荷日</label><br>
+    <input type="date" th:field="*{arrivalDay}" class="form-control" required>
+  </div>
+  <div class="form-group">
+    <label for="arrivalWeight">入荷kg</label><br>
+   <input type="number" th:field="*{arrivalWeight}" step="0.1" min="0.1" class="form-control" required>
+  </div>
+  <div class="form-group">
+    <label for="lotNo">Lot.No</label><br>
+    <input type="text" th:field="*{lotNo}" class="form-control" required>
+  </div>
+  <div class="form-group">
+    <input type="submit" value="登録">
+  </div>
+</form>
+
+
+<!-- 入荷テーブル -->
+<h2>材料入荷</h2>
+<table class="arrival-table">
+  <thead>
+    <tr>
+      <th class="col-action">操作</th>
+      <th class="col-date">入荷日</th>
+      <th class="col-weight">入荷重量kg</th>
+      <th class="col-lot">LOT.No</th>
+    </tr>
+  </thead>
+
+ <tbody>
+  <tr th:each="item, iterStat : ${arrivalList}"
+      th:classappend="${iterStat.index < (arrivalList.size() - 3)} ? 'hidden-row' : ''">
+      
+    <td>
+      <a th:href="@{/arrival/delete(id=${item.id}, materialId=${item.materialId})}"
+         onclick="return Delete_Dialog()">削除</a> |
+      <a th:href="@{/arrival/update(id=${item.id})}">編集</a>
+    </td>
+    <td th:text="${item.arrivalDay}"></td>
+    <td th:text="${item.arrivalWeight}"></td>
+    <td th:text="${item.lotNo}"></td>
+  </tr>
+</tbody>
+</table>
+
+<!-- ▼ ボタン -->
+<div style="margin-top:10px;">
+  <button id="toggleRowsButton" onclick="toggleHiddenRows()">さらに表示</button>
+</div>
+
+
+<!-- 作業登録フォーム -->
+<h2>作業登録</h2>
+<form th:action="@{/workRegister}" method="post" th:object="${workForm}">
+  <input type="hidden" name="materialId" th:value="${param.materialId}">
+  
+  <div class="form-group">
+    <label for="orderNo">受注番号(10001～10100から選択)</label><br>
+    <input type="text" name="orderNo" class="form-control" required>
+  </div>
+  <div class="form-group">
+    <label for="workingDay">作業日時</label><br>
+    <input type="date" name="workingDay" class="form-control" required>
+  </div>
+  <div class="form-group">
+    <label for="useWeight">使用重量（kg）</label><br>
+    <input type="number" name="useWeight" step="0.1" min="0.1" class="form-control" required>
+  </div>
+  <div class="form-group">
+    <label for="useLotNo">使用Lot.No</label><br>
+    <input type="text" name="useLotNo" class="form-control" required>
+  </div>
+  <div class="form-group">
+    <label for="userName">作業者</label><br>
+    <input type="text" name="userName" class="form-control" required>
+  </div>
+  <div class="form-group">
+    <label for="memo">備考</label><br>
+    <input type="text" name="memo" class="form-control">
+  </div>
+  <div class="form-group">
+    <input type="submit" value="登録">
+  </div>
+</form>
+
+
+<!-- 作業テーブル -->
+<h2>作業日報</h2>
+<table class="work-table">
+  <thead>
+    <tr>
+      <th class="col-action">操作</th>
+      <th class="col-order">受注番号</th>
+      <th class="col-customer">顧客</th>
+      <th class="col-product">製品名</th>
+      <th class="col-date">作業日</th>
+      <th class="col-useweight">使用重量kg</th>
+      <th class="col-lot">使用ロット</th>
+      <th class="col-user">担当</th>
+      <th class="col-memo">備考欄</th>
+    </tr>
+  </thead>
+  <tbody>
+	<tr th:each="item : ${workList}"
+   	 th:if="${item.orderNo != null and item.orderNo != '' and item.orderNo != 0}">
+  	<td>
+  	  <a th:href="@{/work/delete(id=${item.id}, materialId=${item.materialId})}"
+   	    onclick="return Delete_Dialog()">削除</a> |
+   	 <a th:href="@{/work/update(id=${item.id}, materialId=${item.materialId})}">編集</a>
+ 	 </td>
+ 	 <td th:text="${item.orderNo}"></td>
+ 	 <td th:text="${item.customerName}"></td>
+ 	 <td th:text="${item.goodsName}"></td>
+  	<td th:text="${item.workingDay}"></td>
+ 	 <td th:text="${item.useWeight}"></td>
+  	<td th:text="${item.useLotNo}"></td>
+  	<td th:text="${item.userName}"></td> 
+  	<td th:text="${item.memo}"></td>
+	</tr>
+  </tbody>
+</table>
+
+<!-- ▼ スクリプト -->
+<script>
+function toggleHiddenRows() {
+  const hiddenRows = document.querySelectorAll('.hidden-row');
+  hiddenRows.forEach(row => row.classList.toggle('show'));
+
+  const button = document.getElementById('toggleRowsButton');
+  button.textContent = button.textContent === 'さらに表示' ? '閉じる' : 'さらに表示';
+}
+</script>
+
+<script type="text/javascript">
+	function Delete_Dialog(){
+		var res = confirm("選択したデータを削除します。よろしいですか?");
+		if(res){
+			return true;
+		} else {
+			return false;
+		};
+	};
+</script>
+
+</div>
+
+</body>
+</html>
